@@ -70,7 +70,8 @@ img.px.scene{height:144px;align-self:center}
 img.px.idle{animation:idle 2.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes idle{50%{transform:scale(1.035,.955)}}
 .f{overflow:visible}.f i{position:relative;z-index:2}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.calm *{animation:none!important;transition:none!important}
+#animbtn{display:block;margin:20px auto 0;font-size:13px;padding:8px 12px;color:var(--muted)}
 </style>
 <div id="g"></div>
 <script>
@@ -227,7 +228,12 @@ if(S.hp<=0)return end(false);
 B.me.blk=0;B.en=3;B.msg=msg;draw(5);paint();if(t=='a')g.querySelector('#me').classList.add('shake')}
 function end(w){wipe();html(`<h1>${w?'Vharon ha caído':'Has muerto'}</h1><p>${w?`Saliste de la cripta con ${S.hp} de vida y ${S.deck.length} cartas.`:`Llegaste al piso ${S.fl+1} de 7. La ceniza guarda otro nombre.`}</p><div class="row"><button id="again">Jugar otra vez</button></div>`);again.onclick=home}
 // ---- Efectos visuales: envuelven paint, play y map sin tocar las reglas
-const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const calm={matches:matchMedia('(prefers-reduced-motion:reduce)').matches};
+try{const v=localStorage.getItem('cripta-anim');if(v)calm.matches=v=='no'}catch(e){}
+const animBtn=document.createElement('button');animBtn.id='animbtn';
+function animUI(){document.documentElement.classList.toggle('calm',calm.matches);animBtn.textContent='Animaciones: '+(calm.matches?'apagadas (tocar para prender)':'prendidas')}
+animBtn.onclick=()=>{calm.matches=!calm.matches;try{localStorage.setItem('cripta-anim',calm.matches?'no':'si')}catch(e){}animUI();if(!calm.matches)g.querySelectorAll('.f i img').forEach(i=>i.classList.add('idle'))};
+animUI();g.after(animBtn);
 function pop(sel,txt,color,size=38){const el=g.querySelector(sel);if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');
 d.className='pop';d.textContent=txt;d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height*.3}px;color:${color};font-size:${size}px`;document.body.append(d);
 d.animate(calm.matches?[{opacity:1},{opacity:1}]:[{opacity:0,transform:'translate(-50%,10px) scale(.5)'},{opacity:1,transform:'translate(-50%,-25px) scale(1.25)',offset:.25},{opacity:1,transform:'translate(-50%,-45px) scale(1)',offset:.7},{opacity:0,transform:'translate(-50%,-80px)'}],{duration:1100,easing:'ease-out'}).onfinish=()=>d.remove()}
