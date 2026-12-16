@@ -67,6 +67,9 @@ img.px{image-rendering:pixelated;height:1.35em;width:auto;vertical-align:-.3em}
 .nd i img.px{height:40px}.it i img.px{height:44px}
 img.px.scene{height:144px;align-self:center}
 .die{clip-path:none!important;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAEjElEQVR42r2YXWwUVRTHf2v61G2XRHbb7Uo10CqKUiltiIpGHyB+tFCstYjEGDRGotGEGCEaY4zERB/UB6PGBzSNifErimC0Kg+EYoF+Qj+sUgFtEWmn3Y9ZtvGB3uPD7szOfs5s13onJzt7Z/bc3/7POXfmXiiyeT0B8XoCIk8+LcZ5Mf5cxYAAaA9tMftiuo7b48H36X4AZvQLrv8FyOsJiLY1CRLVI+b5xFyMq0vdlHuW4Ptsf8FQrgWpsrUFgIgFZDIWy7i/2u2m9vvDBanlKgikfbPZF9Z1UxG7Vuevwvf5AUdgLkcgD24y+4JRPasqG7r6OHRHY05f1W43V5Z78H1xMC+YK2+eWEBmdQtImiobu/rofHgD93xyiJ/yQAFUl7pZ6omDZYNy5VSlrRkALQ8IwN1H+9E69tLTeZj+vy7y8pFRfri9wTaM1aVuVv14JEOtkgyQB5riHSJMJcJzPjaX37sS1tXdgBIBRhEHM9FELEbn+gaGwyGeH0UMMJcZHgMEuGijitHu+3kAbd8riR9pzAdDvNczyKtdY3y3fq2jyh0JhwAYi0T46HwwqRAiXLAkrK0qpjoKprSEUEK9vxIYc6RSYtj4Z+L7FdYrIvHKmYzFEJujqXsA7YOX4kBK+GcmxLwSGq/y82XbnTR1D9j6sB4GUgqQQlBib83dg2jvvxiH+XsalGJekqZEeOG2lTR3D9r7A5RFqZLU3BQcPxmVwNQMAHoonHKpIVCJEgX8ZuvPNmR2/6jl2Em0d/bE1RFFKBhiXiTD1gb87L7lWlqOnczrLzVspCa1wqFCSsF0XJ15pXLettrvA8bz+jQVkjSFJBGFfP+m9fgptLefMxN5KhjOqo5h9VWVdGy+ldbjpxwolAaUvEhWazsxhPbmrmSZi2Jeib2JsGtdDW0nhnL6FksWlViBlAiSbwJRAtpsfMIMRxzl/pqqisQMfiarb6Mva8hEMMvQau09w2hvPAtKIUrxRzDsTJ2E3eyv4JnG5bT3DGf4TlUpXSHyKKQUl7VgPJFFFfyWeWOFFziX4T9n2cdDlqnOtt4RtNeeMie/s6HC1DFsdaWPd+9tZFvvSNoYRnWnzdRGp0jStveOoO3dCUoRm57lspK8VWVnSgk7669he+9IchxLuqSFLMdMrQR9Jh6qiYhe1JLppkpvIsH/NMdJD2FJ+mNDJW54tP8X3tpYz8dHe/iv2xNrqnmkb5SOhlVJsIyyRzIUUiIsRlvpXQpMMhaJZCS3CfTh7+PcVelHifDYwBg76pYxmng8LEbbUbeM14fOs6c2kFJlJtB4VDc79629nscHfmWx2+7aAONRPftLvvFO3VpRRk15OQDXeZYUPehpPfuMfiYaNc+/mr5Eyjt1tlXH/SlgngWA6LYgX1tAHK3LALZUuKkpc65YTkUuJUH2T8dyLhZdTpfRLRVuVpTlViyXImctIN/kASl4s8EA2+xzs8IIZbmH09EcIJbQHNBijjccXAvdF9rkKzUVy6XIQW2u4H2iojesNvlKWV5WzrkiQYoGSgdr9pby7czCQYz2L1aCHJSwv2tnAAAAAElFTkSuQmCC) center/contain no-repeat!important;image-rendering:pixelated;color:#fff!important;width:72px!important;height:72px!important;font-size:24px!important;text-shadow:0 2px 0 #7f2630}
+img.px.idle{animation:idle 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes idle{50%{transform:scale(1.035,.955)}}
+.f{overflow:visible}.f i{position:relative;z-index:2}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <div id="g"></div>
@@ -280,5 +283,30 @@ const eventS=event_;event_=function(d){eventS(d)};
 const homeS=home;home=function(){homeS();const x=load();if(!x)return;
 g.querySelector('.row').insertAdjacentHTML('beforebegin',`<div class="row"><button id="cont" style="border-color:var(--ember)">Continuar partida: ${x.S.k}, piso ${x.S.fl+1}, ${px('vida')} ${x.S.hp}</button></div><p class="m">o empieza otra (reemplaza la guardada)</p>`);
 g.querySelector('#cont').onclick=()=>resume(x)};
+// ---- Animaciones de sprites
+let act=null,fx={};
+const spr=id=>g.querySelector(id+' i img');
+function mv(id,frames,o){return spr(id)?.animate(frames,{composite:'add',...o})}
+function lunge(id,d){mv(id,[{transform:'none'},{transform:`translateX(${-d*12}px) scale(.94,1.06)`,offset:.2},{transform:`translateX(${d*48}px) rotate(${d*10}deg) scale(1.1,.92)`,offset:.48},{transform:'none'}],{duration:620,easing:'ease-in-out'})}
+function hit(id,d,wait){spr(id)?.animate([{filter:'none'},{filter:'brightness(3) saturate(.3)',offset:.2},{filter:'sepia(1) saturate(5) hue-rotate(-40deg)',offset:.55},{filter:'none'}],{duration:480,delay:wait});
+mv(id,[{transform:'none'},{transform:`translateX(${d*16}px) scale(1.14,.84)`,offset:.3},{transform:`translateX(${-d*5}px) scale(.95,1.06)`,offset:.65},{transform:'none'}],{duration:480,delay:wait})}
+function die_(id,d){return mv(id,[{transform:'none',opacity:1},{transform:'translateY(-18px) scale(.92,1.12)',opacity:1,offset:.25},{transform:`translate(${d*24}px,34px) rotate(${d*82}deg) scale(.9)`,opacity:0}],{duration:880,fill:'forwards',easing:'ease-in'})}
+const paintA=paint;paint=function(){paintA();if(calm.matches)return;
+const t=performance.now();['#me','#en'].forEach((id,k)=>{const im=spr(id);if(im){im.style.animationDelay=-((t+k*900)%2600)+'ms';im.classList.add('idle')}});
+if(busy&&!B.won)return;
+if(fx.b===B){
+if(!fx.p2&&B.p2)mv('#en',[{transform:'scale(.2)',filter:'brightness(6)'},{transform:'scale(1.35)',filter:'brightness(2.5)',offset:.6},{transform:'none',filter:'none'}],{duration:1200,easing:'ease-out'});
+else{const eh=B.hp<fx.e,ph=S.hp<fx.h;
+if(act=='atk'){lunge('#me',1);if(eh&&!B.won)hit('#en',1,280)}
+else if(act=='en'){lunge('#en',-1);if(ph)hit('#me',-1,280)}
+else if(act=='skill')mv('#me',[{transform:'none'},{transform:'scale(1.12,.88)',offset:.2},{transform:'translateY(-22px) scale(.93,1.1)',offset:.55},{transform:'none'}],{duration:520});
+else if(eh&&!B.won)hit('#en',1,0);
+if(B.won)die_('#en',1)}}
+act=null;fx={b:B,p2:B.p2,e:B.hp,h:S.hp}};
+const playA=play;play=function(i){if(busy)return;act=C[B.hand[i]].t=='a'?'atk':'skill';playA(i)};
+const enemyA=enemyTurn;enemyTurn=function(){if(busy)return;act=B.m[B.t%B.m.length][0]=='a'?'en':null;enemyA()};
+const endA=end;end=function(w){if(w||calm.matches||!spr('#me'))return endA(w);
+wipe();busy=true;g.querySelectorAll('button').forEach(b=>b.disabled=true);lunge('#en',-1);
+setTimeout(()=>{die_('#me',-1);setTimeout(()=>endA(false),1100)},450)};
 home();
 </script>
