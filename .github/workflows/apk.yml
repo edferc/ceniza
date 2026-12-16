@@ -35,6 +35,19 @@ jobs:
           sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/cripta-de-ceniza.apk"
+      - name: Firmar con la clave fija
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::Falta el secret ANDROID_KEYSTORE. La APK sale con una firma temporal."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/ceniza.p12"
+          tool=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$tool" sign --ks "$RUNNER_TEMP/ceniza.p12" --ks-type pkcs12 --ks-pass pass:android --ks-key-alias ceniza cripta-de-ceniza.apk
+          rm -f "$RUNNER_TEMP/ceniza.p12" cripta-de-ceniza.apk.idsig
+          "$tool" verify --print-certs cripta-de-ceniza.apk
       - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
